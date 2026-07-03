@@ -2,12 +2,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../config/product_ids.dart';
+import '../config/theme.dart';
+import '../l10n/app_localizations.dart';
+import '../l10n/language_provider.dart';
 import '../models/purchase_result.dart';
 import '../services/billing_service.dart';
 import '../services/thank_you_letter_service.dart';
 import '../services/username_validator.dart';
 import '../services/wall_of_fame_repository.dart';
-import '../widgets/cute_button.dart';
+import '../widgets/comic_button.dart';
+import '../widgets/halftone_background.dart';
+import '../widgets/language_dropdown.dart';
+import '../widgets/star_burst.dart';
 import '../widgets/thank_you_letter_sheet.dart';
 import '../widgets/wall_of_fame_cta_card.dart';
 import '../widgets/wishlist_card.dart';
@@ -53,16 +59,18 @@ class _LandingScreenState extends State<LandingScreen> {
   Future<void> _onPurchase(PurchaseResult result) async {
     if (!mounted) return;
     setState(() => _pendingProductId = null);
+    final l = AppLocalizations.of(context);
 
     if (!result.success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error ?? 'Purchase failed.')),
+        SnackBar(content: Text(result.error ?? l.purchaseFailed)),
       );
       return;
     }
 
     if (result.productId == ProductIds.donationOneEuro) {
-      final letter = await widget.letterService.nextLetter('friend');
+      final languageCode = context.read<LanguageProvider>().locale.languageCode;
+      final letter = await widget.letterService.nextLetter('', languageCode);
       if (!mounted) return;
       await showThankYouLetterSheet(context, letter);
     } else if (result.productId == ProductIds.wallOfFameLifetime) {
@@ -77,7 +85,7 @@ class _LandingScreenState extends State<LandingScreen> {
       _usernameController.clear();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("You're on the Wall of Fame!")),
+        SnackBar(content: Text(l.addedToWallOfFame)),
       );
     }
   }
@@ -88,17 +96,18 @@ class _LandingScreenState extends State<LandingScreen> {
   }
 
   Future<void> _submitWallOfFame() async {
+    final l = AppLocalizations.of(context);
     final raw = _usernameController.text;
     final validationError = UsernameValidator.validate(raw);
     if (validationError != null) {
-      setState(() => _usernameError = validationError);
+      setState(() => _usernameError = l.errorMessage(validationError));
       return;
     }
 
     final billing = context.read<BillingService>();
     if (!billing.available) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Billing is unavailable right now.')),
+        SnackBar(content: Text(l.billingUnavailable)),
       );
       return;
     }
@@ -107,7 +116,7 @@ class _LandingScreenState extends State<LandingScreen> {
     final exists = await widget.wallOfFameRepository.nameExists(username);
     if (!mounted) return;
     if (exists) {
-      setState(() => _usernameError = 'That name is already taken.');
+      setState(() => _usernameError = l.nameTaken);
       return;
     }
 
@@ -135,63 +144,74 @@ class _LandingScreenState extends State<LandingScreen> {
   @override
   Widget build(BuildContext context) {
     final billing = context.watch<BillingService>();
+    final l = AppLocalizations.of(context);
 
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const SizedBox(height: 12),
-            Text(
-              'Please, give me 1 euro',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              "You'll get a motivational, emotional, funny thank you letter.",
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Colors.grey.shade600,
-                  ),
-            ),
-            const SizedBox(height: 24),
-            Center(
-              child: CuteButton(
-                label: 'Send 1 euro',
-                icon: Icons.favorite_rounded,
-                loading: _pendingProductId == ProductIds.donationOneEuro,
-                onPressed: billing.available ? _sendOneEuro : null,
+        child: HalftoneBackground(
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              const Align(
+                alignment: Alignment.topRight,
+                child: LanguageDropdown(),
               ),
-            ),
-            const SizedBox(height: 28),
-            const WishlistCard(),
-            const SizedBox(height: 20),
-            WallOfFameCtaCard(
-              controller: _usernameController,
-              errorText: _usernameError,
-              busy: _pendingProductId == ProductIds.wallOfFameLifetime,
-              alreadyOwned: billing.ownsWallOfFame,
-              onSubmit: _submitWallOfFame,
-              onOpenWallOfFame: _openWallOfFame,
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: TextButton(
-                onPressed: billing.state == BillingState.restoring
-                    ? null
-                    : _restorePurchases,
-                child: Text(
-                  billing.state == BillingState.restoring
-                      ? 'Restoring...'
-                      : 'Restore purchases',
+              const SizedBox(height: 12),
+              Text(
+                l.appTitle,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                l.subtitle,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color: AppTheme.inkBlack.withValues(alpha: 0.6),
+                    ),
+              ),
+              const SizedBox(height: 24),
+              Center(
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    const StarBurst(size: 190),
+                    ComicButton(
+                      label: l.sendOneEuro,
+                      icon: Icons.favorite_rounded,
+                      loading: _pendingProductId == ProductIds.donationOneEuro,
+                      onPressed: billing.available ? _sendOneEuro : null,
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-          ],
+              const SizedBox(height: 28),
+              const WishlistCard(),
+              const SizedBox(height: 20),
+              WallOfFameCtaCard(
+                controller: _usernameController,
+                errorText: _usernameError,
+                busy: _pendingProductId == ProductIds.wallOfFameLifetime,
+                alreadyOwned: billing.ownsWallOfFame,
+                onSubmit: _submitWallOfFame,
+                onOpenWallOfFame: _openWallOfFame,
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: TextButton(
+                  onPressed: billing.state == BillingState.restoring
+                      ? null
+                      : _restorePurchases,
+                  child: Text(
+                    billing.state == BillingState.restoring
+                        ? l.restoring
+                        : l.restorePurchases,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
         ),
       ),
     );

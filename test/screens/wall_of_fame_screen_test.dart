@@ -1,6 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:plsgiveme1euro/l10n/app_localizations.dart';
+import 'package:plsgiveme1euro/l10n/language_provider.dart';
 import 'package:plsgiveme1euro/models/wall_of_fame_entry.dart';
 import 'package:plsgiveme1euro/screens/wall_of_fame_screen.dart';
 import 'package:plsgiveme1euro/services/wall_of_fame_repository.dart';
@@ -24,16 +28,33 @@ class _FakeWallOfFameRepository implements WallOfFameRepository {
   }) async {}
 }
 
+Widget _wrap(Widget child) {
+  return ChangeNotifierProvider.value(
+    value: LanguageProvider(),
+    child: MaterialApp(
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: child,
+    ),
+  );
+}
+
 void main() {
   testWidgets('shows loading then loaded entries', (tester) async {
     final completer = Completer<List<WallOfFameEntry>>();
     await tester.pumpWidget(
-      MaterialApp(
-        home: WallOfFameScreen(
+      _wrap(
+        WallOfFameScreen(
           repository: _FakeWallOfFameRepository(() => completer.future),
         ),
       ),
     );
+    await tester.pump();
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
@@ -52,8 +73,8 @@ void main() {
 
   testWidgets('shows empty state when no entries', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: WallOfFameScreen(
+      _wrap(
+        WallOfFameScreen(
           repository: _FakeWallOfFameRepository(() async => []),
         ),
       ),
@@ -66,8 +87,8 @@ void main() {
   testWidgets('shows error state with retry, retry succeeds', (tester) async {
     var shouldThrow = true;
     await tester.pumpWidget(
-      MaterialApp(
-        home: WallOfFameScreen(
+      _wrap(
+        WallOfFameScreen(
           repository: _FakeWallOfFameRepository(() async {
             if (shouldThrow) throw Exception('network down');
             return [

@@ -1,28 +1,30 @@
 import 'profanity_filter.dart';
 
+enum UsernameError { required, tooShort, tooLong, invalidChars, profanity }
+
 class UsernameValidator {
   UsernameValidator._();
 
   static final RegExp _allowedChars = RegExp(r'^[a-zA-Z0-9_\- ]+$');
 
-  /// Returns a user-friendly error message, or null if [raw] is valid.
-  static String? validate(String raw) {
+  /// Returns the validation error, or null if [raw] is valid.
+  static UsernameError? validate(String raw) {
     final trimmed = raw.trim();
 
     if (trimmed.isEmpty) {
-      return 'Please enter a name.';
+      return UsernameError.required;
     }
     if (trimmed.length < 3) {
-      return 'Name must be at least 3 characters.';
+      return UsernameError.tooShort;
     }
     if (trimmed.length > 20) {
-      return 'Name must be 20 characters or fewer.';
+      return UsernameError.tooLong;
     }
     if (!_allowedChars.hasMatch(trimmed)) {
-      return 'Only letters, numbers, spaces, _ and - are allowed.';
+      return UsernameError.invalidChars;
     }
     if (!ProfanityFilter.isClean(trimmed)) {
-      return 'That name isn\'t allowed. Please choose another.';
+      return UsernameError.profanity;
     }
     return null;
   }

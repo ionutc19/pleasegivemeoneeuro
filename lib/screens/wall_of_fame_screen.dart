@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import '../config/theme.dart';
+import '../l10n/app_localizations.dart';
 import '../models/wall_of_fame_entry.dart';
 import '../services/wall_of_fame_repository.dart';
+import '../widgets/comic_panel.dart';
+import '../widgets/halftone_background.dart';
+import '../widgets/language_dropdown.dart';
 
 enum _LoadStatus { loading, loaded, empty, error }
 
@@ -14,6 +19,13 @@ class WallOfFameScreen extends StatefulWidget {
 }
 
 class _WallOfFameScreenState extends State<WallOfFameScreen> {
+  static const List<Color> _panelColors = [
+    Colors.white,
+    AppTheme.comicYellow,
+    AppTheme.comicBlue,
+    AppTheme.comicRed,
+  ];
+
   _LoadStatus _status = _LoadStatus.loading;
   List<WallOfFameEntry> _entries = [];
 
@@ -40,16 +52,28 @@ class _WallOfFameScreenState extends State<WallOfFameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Wall of Fame')),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: _buildBody(),
+      appBar: AppBar(
+        title: Text(l.wallOfFameTitle),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: LanguageDropdown(),
+          ),
+        ],
+      ),
+      body: HalftoneBackground(
+        child: RefreshIndicator(
+          onRefresh: _load,
+          child: _buildBody(),
+        ),
       ),
     );
   }
 
   Widget _buildBody() {
+    final l = AppLocalizations.of(context);
     switch (_status) {
       case _LoadStatus.loading:
         return const Center(child: CircularProgressIndicator());
@@ -57,25 +81,25 @@ class _WallOfFameScreenState extends State<WallOfFameScreen> {
         return ListView(
           children: [
             const SizedBox(height: 120),
-            const Icon(Icons.cloud_off_rounded, size: 56, color: Colors.grey),
+            const Icon(Icons.cloud_off_rounded, size: 56, color: AppTheme.inkBlack),
             const SizedBox(height: 12),
-            const Center(child: Text('Could not load the Wall of Fame.')),
+            Center(child: Text(l.wallOfFameLoadError)),
             const SizedBox(height: 16),
             Center(
               child: ElevatedButton(
                 onPressed: _load,
-                child: const Text('Retry'),
+                child: Text(l.retry),
               ),
             ),
           ],
         );
       case _LoadStatus.empty:
         return ListView(
-          children: const [
-            SizedBox(height: 120),
-            Text('🌟', style: TextStyle(fontSize: 48), textAlign: TextAlign.center),
-            SizedBox(height: 12),
-            Center(child: Text('No names yet. Be the first!')),
+          children: [
+            const SizedBox(height: 120),
+            const Text('🌟', style: TextStyle(fontSize: 48), textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            Center(child: Text(l.wallOfFameEmpty)),
           ],
         );
       case _LoadStatus.loaded:
@@ -83,25 +107,23 @@ class _WallOfFameScreenState extends State<WallOfFameScreen> {
           padding: const EdgeInsets.all(16),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
-            childAspectRatio: 2.4,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
+            childAspectRatio: 2.0,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
           ),
           itemCount: _entries.length,
           itemBuilder: (context, index) {
             final entry = _entries[index];
-            return Card(
+            final panelColor = _panelColors[index % _panelColors.length];
+            return ComicPanel(
+              backgroundColor: panelColor,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(
-                    entry.username,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
+                child: Text(
+                  entry.username,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
             );

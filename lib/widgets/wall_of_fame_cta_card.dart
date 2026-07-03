@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
-import 'cute_button.dart';
+import '../config/theme.dart';
+import '../l10n/app_localizations.dart';
+import 'comic_button.dart';
+import 'comic_panel.dart';
+import 'pixel_tag.dart';
 
 class WallOfFameCtaCard extends StatelessWidget {
   final TextEditingController controller;
@@ -21,69 +25,74 @@ class WallOfFameCtaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Do you want your name on the Wall of Fame?',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
+    final l = AppLocalizations.of(context);
+    return ComicPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  l.wallOfFameCtaTitle,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const PixelTag(text: '2€', color: AppTheme.comicYellow),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l.wallOfFameCtaSubtitle,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppTheme.inkBlack.withValues(alpha: 0.6),
+                ),
+          ),
+          const SizedBox(height: 16),
+          if (alreadyOwned) ...[
+            Row(
+              children: [
+                const Icon(Icons.star_rounded, color: AppTheme.comicYellow, size: 28),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l.alreadyOnWallOfFame,
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
+                ),
+              ],
+            ),
+          ] else ...[
+            TextField(
+              controller: controller,
+              maxLength: 20,
+              decoration: InputDecoration(
+                hintText: l.nameHint,
+                errorText: errorText,
+              ),
             ),
             const SizedBox(height: 8),
-            Text(
-              'A lifetime spot, forever, for 2 euro.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey.shade600,
-                  ),
-            ),
-            const SizedBox(height: 16),
-            if (alreadyOwned) ...[
-              Row(
-                children: [
-                  const Icon(Icons.star_rounded, color: Colors.amber),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text("You're already on the Wall of Fame!"),
-                  ),
-                ],
-              ),
-            ] else ...[
-              TextField(
-                controller: controller,
-                maxLength: 20,
-                decoration: InputDecoration(
-                  hintText: 'Your name',
-                  errorText: errorText,
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: CuteButton(
-                  label: 'Claim your spot (2€)',
-                  icon: Icons.emoji_events_rounded,
-                  loading: busy,
-                  onPressed: onSubmit,
-                  gradientColors: const [
-                    Color(0xFF6EC6FF),
-                    Color(0xFF5B9DF9),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: 12),
-            Center(
-              child: TextButton(
-                onPressed: onOpenWallOfFame,
-                child: const Text('See the Wall of Fame'),
+            SizedBox(
+              width: double.infinity,
+              child: ComicButton(
+                label: l.claimYourSpot,
+                icon: Icons.emoji_events_rounded,
+                loading: busy,
+                onPressed: onSubmit,
+                color: AppTheme.comicBlue,
               ),
             ),
           ],
-        ),
+          const SizedBox(height: 12),
+          Center(
+            child: TextButton(
+              onPressed: onOpenWallOfFame,
+              child: Text(l.seeWallOfFame),
+            ),
+          ),
+        ],
       ),
     );
   }

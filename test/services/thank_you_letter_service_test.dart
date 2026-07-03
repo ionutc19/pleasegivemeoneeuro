@@ -11,23 +11,31 @@ void main() {
   });
 
   test('returns a letter containing the display name', () async {
-    final letter = await service.nextLetter('Ionut');
+    final letter = await service.nextLetter('Ionut', 'en');
     expect(letter, contains('Ionut'));
   });
 
-  test('falls back to "friend" when name is blank', () async {
-    final letter = await service.nextLetter('   ');
+  test('falls back to localized default name when name is blank', () async {
+    final letter = await service.nextLetter('   ', 'en');
     expect(letter, contains('friend'));
+
+    final roLetter = await service.nextLetter('   ', 'ro');
+    expect(roLetter, contains('prieten'));
   });
 
   test('25 calls return 25 distinct templates, 26th repeats', () async {
     final seen = <String>{};
     for (var i = 0; i < 25; i++) {
-      seen.add(await service.nextLetter('friend'));
+      seen.add(await service.nextLetter('friend', 'en'));
     }
     expect(seen.length, 25);
 
-    final again = await service.nextLetter('friend');
+    final again = await service.nextLetter('friend', 'en');
     expect(seen.contains(again), isTrue);
+  });
+
+  test('unsupported language code falls back to English templates', () async {
+    final letter = await service.nextLetter('Ionut', 'xx');
+    expect(letter, contains('Ionut'));
   });
 }

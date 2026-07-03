@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
+import '../l10n/app_localizations.dart';
 
 Future<void> showThankYouLetterSheet(BuildContext context, String letter) {
   return showModalBottomSheet(
@@ -17,25 +18,26 @@ class ThankYouLetterSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return SafeArea(
       child: Container(
         margin: const EdgeInsets.all(16),
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppTheme.inkBlack, width: 4),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const Text('💌', style: TextStyle(fontSize: 40)),
-            const SizedBox(height: 12),
+            const Text('💥', style: TextStyle(fontSize: 40)),
+            const SizedBox(height: 8),
             Text(
-              'Thank you!',
+              l.thankYouHeading,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.primaryColor,
+                    color: AppTheme.comicRed,
                   ),
             ),
             const SizedBox(height: 16),
@@ -49,7 +51,7 @@ class ThankYouLetterSheet extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('That means a lot!'),
+                child: Text(l.thankYouCta),
               ),
             ),
           ],

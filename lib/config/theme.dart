@@ -4,30 +4,46 @@ import 'package:google_fonts/google_fonts.dart';
 class AppTheme {
   AppTheme._();
 
-  static const Color primaryColor = Color(0xFFFF5C8A);
-  static const Color secondaryColor = Color(0xFFFFC93C);
-  static const Color accentColor = Color(0xFF6EC6FF);
-  static const Color surfaceColor = Color(0xFFFFF7EE);
-  static const Color successColor = Color(0xFF3ECF8E);
-  static const Color errorColor = Color(0xFFE6435B);
+  static const Color comicRed = Color(0xFFE4231C);
+  static const Color comicYellow = Color(0xFFFFD400);
+  static const Color comicBlue = Color(0xFF0072CE);
+  static const Color inkBlack = Color(0xFF111111);
+  static const Color paper = Color(0xFFFFF8E7);
+  static const Color successColor = Color(0xFF1FA84C);
+  static const Color alertOrange = Color(0xFFFF6B35);
 
   static ThemeData get light {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: primaryColor,
+        seedColor: comicRed,
         brightness: Brightness.light,
-        surface: surfaceColor,
-        secondary: secondaryColor,
-        error: errorColor,
+        surface: paper,
+        secondary: comicYellow,
+        error: alertOrange,
       ),
-      scaffoldBackgroundColor: surfaceColor,
+      scaffoldBackgroundColor: paper,
     );
 
-    final textTheme = GoogleFonts.baloo2TextTheme(base.textTheme).copyWith(
-      bodyLarge: GoogleFonts.quicksand(textStyle: base.textTheme.bodyLarge),
-      bodyMedium: GoogleFonts.quicksand(textStyle: base.textTheme.bodyMedium),
-      bodySmall: GoogleFonts.quicksand(textStyle: base.textTheme.bodySmall),
+    final textTheme = base.textTheme.copyWith(
+      headlineLarge: GoogleFonts.bangers(
+          fontSize: 40, color: inkBlack, letterSpacing: 1),
+      headlineMedium: GoogleFonts.bangers(
+          fontSize: 32, color: inkBlack, letterSpacing: 1),
+      headlineSmall: GoogleFonts.bangers(
+          fontSize: 26, color: inkBlack, letterSpacing: 0.5),
+      titleLarge: GoogleFonts.bangers(
+          fontSize: 22, color: inkBlack, letterSpacing: 0.5),
+      titleMedium: GoogleFonts.bangers(fontSize: 18, color: inkBlack),
+      titleSmall: GoogleFonts.comicNeue(
+          fontSize: 16, fontWeight: FontWeight.w700, color: inkBlack),
+      bodyLarge: GoogleFonts.comicNeue(
+          fontSize: 18, fontWeight: FontWeight.w700, color: inkBlack),
+      bodyMedium: GoogleFonts.comicNeue(
+          fontSize: 16, fontWeight: FontWeight.w700, color: inkBlack),
+      bodySmall: GoogleFonts.comicNeue(
+          fontSize: 13, fontWeight: FontWeight.w600, color: inkBlack),
+      labelLarge: GoogleFonts.pressStart2p(fontSize: 11, color: inkBlack),
     );
 
     return base.copyWith(
@@ -35,47 +51,65 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 0,
-        backgroundColor: surfaceColor,
-        foregroundColor: base.colorScheme.onSurface,
-        titleTextStyle: GoogleFonts.baloo2(
-          fontSize: 22,
-          fontWeight: FontWeight.w600,
-          color: base.colorScheme.onSurface,
+        backgroundColor: paper,
+        foregroundColor: inkBlack,
+        titleTextStyle: GoogleFonts.bangers(
+          fontSize: 24,
+          letterSpacing: 1,
+          color: inkBlack,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: inkBlack, width: 3),
+        ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
-          borderSide: BorderSide(color: primaryColor.withValues(alpha: 0.25)),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: inkBlack, width: 3),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20),
-          borderSide: const BorderSide(color: primaryColor, width: 2),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: comicBlue, width: 3),
         ),
         filled: true,
         fillColor: Colors.white,
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        hintStyle: GoogleFonts.comicNeue(
+          fontWeight: FontWeight.w600,
+          color: inkBlack.withValues(alpha: 0.4),
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+          backgroundColor: comicRed,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(10),
+            side: const BorderSide(color: inkBlack, width: 3),
           ),
-          textStyle: GoogleFonts.baloo2(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+          textStyle: GoogleFonts.bangers(fontSize: 18, letterSpacing: 1),
+          elevation: 0,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: inkBlack,
+          textStyle: GoogleFonts.comicNeue(
+            fontWeight: FontWeight.w800,
+            fontSize: 15,
+            decoration: TextDecoration.underline,
           ),
-          elevation: 3,
         ),
       ),
       cardTheme: CardThemeData(
-        elevation: 2,
+        elevation: 0,
         color: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(10),
+          side: const BorderSide(color: inkBlack, width: 3),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       ),
